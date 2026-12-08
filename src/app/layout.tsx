@@ -1,7 +1,14 @@
 import type { Metadata } from "next";
+import { Inter } from "next/font/google";
 import "./globals.css";
 import { ReactNode } from "react";
 import { Toaster } from "@/components/ui/sonner";
+
+// Charge la police Inter et l'expose dans la variable CSS --font-inter
+const inter = Inter({
+  subsets: ["latin"],
+  variable: "--font-inter",
+});
 
 export const metadata: Metadata = {
   title: "Skillspoints",
@@ -12,9 +19,9 @@ type Props = {
   children: ReactNode;
 };
 
-const layout = (props: Props) => {
+const RootLayout = (props: Props) => {
   return (
-    <html lang="en">
+    <html lang="fr" className={inter.variable}>
       <body>
         {props.children}
         <Toaster />
@@ -23,4 +30,4 @@ const layout = (props: Props) => {
   );
 };
 
-export default layout;
+export default RootLayout;

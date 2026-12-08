@@ -9,19 +9,20 @@ datasource db {
 }
 
 model User {
-  email             String        @unique
-  password          String
-  totalPoints       Int           @default(0)
-  createdAt         DateTime      @default(now())
-  idUser            Int           @id @default(autoincrement())
-  firstName         String?
-  lastName          String?
-  jobTitle          String?
-  profilePicture    String?
-  profilePictureUrl String?
-  MicroCourse       MicroCourse[]
-  MyLearning        MyLearning[]
-  MyRewards         MyRewards[]
+  email              String              @unique
+  password           String
+  totalPoints        Int                 @default(0)
+  createdAt          DateTime            @default(now())
+  idUser             Int                 @id @default(autoincrement())
+  firstName          String
+  lastName           String
+  jobTitle           String?
+  profilePicture     String?
+  profilePictureUrl  String?
+  MicroCourse        MicroCourse[]
+  MyLearning         MyLearning[]
+  MyRewards          MyRewards[]
+  passwordResetToken PasswordResetToken?
 }
 
 model MicroCourse {
@@ -62,6 +63,7 @@ model MyLearning {
   MicroCourse  MicroCourse @relation(fields: [courseId], references: [idMicroCourse], map: "Learning_microCourseId_fkey")
   User         User        @relation(fields: [userId], references: [idUser], map: "Learning_userId_fkey")
 
+  @@unique([userId, courseId])
   @@index([courseId], map: "MyLearning_microCourseId_idx")
   @@index([userId])
   @@index([courseId])
@@ -83,13 +85,23 @@ model MyRewards {
 }
 
 model Token {
-  userId Int    @id
-  token  String @unique
+  userId    Int      @id
+  token     String   @unique
+  expiresAt DateTime @db.Timestamptz(6)
+}
+
+model PasswordResetToken {
+  userId    Int      @id
+  token     String   @unique
+  expiresAt DateTime @db.Timestamptz(6)
+  user      User     @relation(fields: [userId], references: [idUser], onDelete: Cascade, onUpdate: NoAction)
+
+  @@map("Password Reset Token")
 }
 
 model Otp {
-  email        String   @id
   otpHashed    String
+  email        String   @id
   expiresAt    DateTime @db.Timestamptz(6)
   attemptCount Int      @default(0)
   createdAt    DateTime @default(now()) @db.Timestamptz(6)
